@@ -5,6 +5,7 @@ import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image
 import argparse
+from train import ForensicsClassifier
 
 
 class GradCAM:
@@ -50,26 +51,12 @@ class GradCAM:
         heatmap = torch.relu(heatmap)
 
         heatmap = heatmap.detach().cpu().numpy()
-        heatmap = cv2.resize(heatmap, (224, 224))
+        heatmap = cv2.resize(heatmap, (128, 128))
 
         heatmap = (heatmap - heatmap.min()) / (heatmap.max() - heatmap.min() + 1e-8)
         heatmap = (heatmap * 255).astype(np.uint8)
 
         return heatmap
-
-
-class ForensicsClassifier(nn.Module):
-    """ResNet18-based binary classifier."""
-
-    def __init__(self, pretrained=True):
-        super().__init__()
-        self.backbone = models.resnet18(
-            weights=models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
-        )
-        self.backbone.fc = nn.Linear(self.backbone.fc.in_features, 1)
-
-    def forward(self, x):
-        return self.backbone(x)
 
 
 def load_image(image_path):
@@ -98,7 +85,7 @@ def apply_gradcam(image_path, model_path, output_path):
     if image is None:
         raise ValueError(f"Failed to load image: {image_path}")
 
-    image_resized = cv2.resize(image, (224, 224))
+    image_resized = cv2.resize(image, (128, 128))
 
     transform = transforms.Compose([
         transforms.ToTensor(),

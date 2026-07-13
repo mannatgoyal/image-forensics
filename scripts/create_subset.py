@@ -33,9 +33,9 @@ def create_subset():
     base_dir = Path(".")
     
     # Input paths
-    au_dir = base_dir / "CASIA2.0_revised" / "Au"
-    tp_dir = base_dir / "CASIA2.0_revised" / "Tp"
-    gt_dir = base_dir / "casia2groundtruth" / "CASIA2.0_Groundtruth" / "CASIA2.0_Groundtruth"
+    au_dir = base_dir / "archive" / "CASIA2" / "Au"
+    tp_dir = base_dir / "archive" / "CASIA2" / "Tp"
+    gt_dir = base_dir / "archive" / "CASIA2" / "CASIA 2 Groundtruth"
 
     # Output paths
     out_real = base_dir / "data" / "raw" / "images" / "real"
@@ -43,7 +43,7 @@ def create_subset():
     out_masks = base_dir / "data" / "raw" / "masks"
 
     # Configuration
-    target_count = 120
+    target_count = 300
 
     # 1. Basic sanity checks for input directories
     for d in [au_dir, tp_dir, gt_dir]:
@@ -53,8 +53,10 @@ def create_subset():
             return
 
     # 2. Create output structure
-    print("Creating output directories...")
+    print("Creating and clearing output directories...")
     for d in [out_real, out_fake, out_masks]:
+        if d.exists():
+            shutil.rmtree(d)
         d.mkdir(parents=True, exist_ok=True)
     
     # 3. Process Authentic (Real) Images
